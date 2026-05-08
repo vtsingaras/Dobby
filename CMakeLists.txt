@@ -71,9 +71,14 @@ if(FullFloatingPointRegisterPack)
 endif()
 
 if(SYSTEM.Darwin)
-  # -lstdc++
+  # -lstdc++ — both compile and link with libc++. The iOS toolchain
+  # gets libc++ wired up implicitly via the iPhoneOS sysroot, but the
+  # macOS branch needs an explicit -stdlib=libc++ on the linker line
+  # too, otherwise C++ runtime symbols (std::length_error etc.) come
+  # back as undefined.
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -stdlib=libc++")
-  set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-x -Wl,-S")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
+  set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -stdlib=libc++ -Wl,-x -Wl,-S")
   set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-exported_symbol,_DobbyBuildVersion -Wl,-exported_symbol,_DobbyHook -Wl,-exported_symbol,_DobbyPrepare -Wl,-exported_symbol,_DobbyCommit -Wl,-exported_symbol,_DobbyDestroy")
   if (Plugin.GlobalOffsetTableHook)
     set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-exported_symbol,_DobbyGlobalOffsetTableReplace")

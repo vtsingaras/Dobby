@@ -89,6 +89,10 @@ jobs:
           cmake -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_BUILD_TYPE=Release -DDynamicBinaryInstrument=OFF -DPlugin.SymbolResolver=OFF -B build64
 
       - name: Configure CMake (arm64)
+        # The fix in cmake/EarlyGlobals.cmake now correctly classifies a
+        # Darwin host with no iPhone sysroot as macOS, so we no longer have
+        # to fight the heuristic and we can keep CMAKE_SYSTEM_NAME=Darwin
+        # (which is what CMake itself uses for both macOS and iOS).
         run: |
           cmake -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_SYSTEM_PROCESSOR=arm64 -DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_BUILD_TYPE=Release -DDynamicBinaryInstrument=OFF -DPlugin.SymbolResolver=OFF -B build_arm64
 
